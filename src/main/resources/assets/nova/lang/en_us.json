@@ -2,5 +2,8 @@
   "key.category.nova.main": "Nova Client",
   "key.nova.hud": "Toggle HUD",
   "key.nova.sprint": "Toggle auto-sprint",
-  "key.nova.zoom": "Zoom (hold)"
+  "key.nova.zoom": "Zoom (hold)",
+  "key.category.nova.extras": "Nova Extras",
+  "key.nova.crosshair": "Change crosshair",
+  "key.nova.boost": "Toggle FPS boost"
 }
