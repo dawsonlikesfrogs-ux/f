@@ -55,12 +55,14 @@ final class NovaMenu extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         float t = Math.min(1f, (System.currentTimeMillis() - opened) / 250f);
         float ease = 1 - (1 - t) * (1 - t) * (1 - t);
         int slide = Math.round((1 - ease) * 30);
         int left = (width - W) / 2, top = (height - H) / 2 + slide;
 
+        g.fill(0, 0, width, height, fade(0x80000000, ease));
         box(g, left - 1, top - 1, W + 2, H + 2, fade(PINK, ease));
         box(g, left, top, W, H, fade(BLACK, ease));
         g.text(font, "NOVA", left + 12, top + 11, fade(PINK, ease), false);
