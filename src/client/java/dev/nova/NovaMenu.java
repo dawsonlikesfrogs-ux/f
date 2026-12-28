@@ -7,10 +7,20 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 
 final class NovaMenu extends Screen {
     private static final int PINK = 0xFFFF4FA3, BLACK = 0xF20B0A0D, CARD = 0xFF17141B,
             HOVER = 0xFF2A1D29, WHITE = 0xFFFFFFFF, GREY = 0xFF8C8592, W = 320, H = 224;
+
+    private static final Style CLEAN = Style.EMPTY.withFont(
+            new FontDescription.Resource(Identifier.fromNamespaceAndPath("nova", "clean")));
+
+    private static Component clean(String s) {
+        return Component.literal(s).withStyle(CLEAN);
+    }
 
     // Buttons handle the clicks; this screen does the drawing.
     private record Tile(Button button, Supplier<String> label, Opt opt, int tabIndex) {}
@@ -63,10 +73,12 @@ final class NovaMenu extends Screen {
         int left = (width - W) / 2, top = (height - H) / 2 + slide;
 
         g.fill(0, 0, width, height, fade(0x80000000, ease));
+        Scenery.draw(g, width, height, ease);
         box(g, left - 1, top - 1, W + 2, H + 2, fade(PINK, ease));
         box(g, left, top, W, H, fade(BLACK, ease));
-        g.text(font, "NOVA", left + 12, top + 11, fade(PINK, ease), false);
-        g.text(font, "CLIENT", left + 16 + font.width("NOVA"), top + 11, fade(WHITE, ease), false);
+        Scenery.logo(g, left + 19, top + 13, ease);
+        g.text(font, clean("NOVA"), left + 31, top + 11, fade(PINK, ease), false);
+        g.text(font, clean("CLIENT"), left + 35 + font.width(clean("NOVA")), top + 11, fade(WHITE, ease), false);
         g.fill(left + 10, top + 24, left + W - 10, top + 25, fade(PINK, ease));
 
         for (Tile tile : tiles) {
@@ -81,18 +93,18 @@ final class NovaMenu extends Screen {
             Opt o = tile.opt();
             int textY = y + (h - 8) / 2;
             if (o == null) {
-                g.text(font, s, x + (w - font.width(s)) / 2, textY,
+                g.text(font, clean(s), x + (w - font.width(clean(s))) / 2, textY,
                         fade(selected ? BLACK : WHITE, ease), false);
                 continue;
             }
-            g.text(font, s, x + 7, textY, fade(o.on() ? WHITE : GREY, ease), false);
+            g.text(font, clean(s), x + 7, textY, fade(o.on() ? WHITE : GREY, ease), false);
             if (o.states.length == 2 && o.states[0].equals("OFF")) {
                 box(g, x + w - 26, y + 5, 20, 10, fade(o.on() ? PINK : 0xFF3A3540, ease));
                 int knob = o.on() ? x + w - 15 : x + w - 25;
                 box(g, knob, y + 6, 8, 8, fade(WHITE, ease));
             } else {
                 String v = o.states[o.value];
-                g.text(font, v, x + w - 7 - font.width(v), textY, fade(PINK, ease), false);
+                g.text(font, clean(v), x + w - 7 - font.width(clean(v)), textY, fade(PINK, ease), false);
             }
         }
     }
