@@ -3,6 +3,7 @@
   "key.nova.hud": "Toggle HUD",
   "key.nova.sprint": "Toggle auto-sprint",
   "key.nova.zoom": "Zoom (hold)",
+  "key.nova.menu": "Open Nova menu",
   "key.category.nova.extras": "Nova Extras",
   "key.nova.crosshair": "Change crosshair",
   "key.nova.boost": "Toggle FPS boost"
