@@ -10,6 +10,8 @@ import net.minecraft.world.item.ItemStack;
 final class NovaHud {
     private static final int WHITE = 0xFFFFFFFF, ACCENT = 0xFF7DD3FC, BG = 0x90000000;
 
+    private static final long START = System.currentTimeMillis();
+
     static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!NovaClient.hud || mc.player == null || mc.gui.hud.isHidden()) return;
@@ -28,6 +30,12 @@ final class NovaHud {
             int left = item.getMaxDamage() - item.getDamageValue();
             y = line(g, mc, item.getHoverName().getString() + ": " + left, y, WHITE);
         }
+
+        long secs = (System.currentTimeMillis() - START) / 1000;
+        y = line(g, mc, "Session: " + secs / 60 + "m " + secs % 60 + "s", y, WHITE);
+        y = line(g, mc, "CPS: " + Extras.cps(mc), y, WHITE);
+        if (!Extras.song.isEmpty()) y = line(g, mc, "Spotify: " + Extras.song, y, 0xFF1DB954);
+        if (Extras.boost) y = line(g, mc, "FPS boost on", y, ACCENT);
 
         // Keystrokes, under the text
         y += 4;
