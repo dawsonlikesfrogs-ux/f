@@ -23,7 +23,7 @@ public class NovaClient implements ClientModInitializer {
         KeyMapping sprintKey = key("sprint", InputConstants.KEY_G);
         KeyMapping zoomKey = key("zoom", InputConstants.KEY_C);
 
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("nova", "hud"), NovaHud::render);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("nova", "hud"), g -> NovaHud.render(g, null));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (hudKey.consumeClick()) hud = !hud;
