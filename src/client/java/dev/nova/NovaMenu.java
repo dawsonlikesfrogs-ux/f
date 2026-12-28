@@ -19,12 +19,15 @@ final class NovaMenu extends Screen {
     private static final Style CLEAN = Style.EMPTY.withFont(
             new FontDescription.Resource(Identifier.fromNamespaceAndPath("nova", "clean")));
 
+    private static Boolean hasFont; // checked once, not every frame
+
     private static Component clean(String s) {
-        // Use the normal font if the custom one was not packed into the jar.
-        var files = Minecraft.getInstance().getResourceManager();
-        boolean found = files.getResource(Identifier.fromNamespaceAndPath("nova", "font/clean.json")).isPresent()
-                && files.getResource(Identifier.fromNamespaceAndPath("nova", "font/quicksand.ttf")).isPresent();
-        return found ? Component.literal(s).withStyle(CLEAN) : Component.literal(s);
+        if (hasFont == null) {
+            var files = Minecraft.getInstance().getResourceManager();
+            hasFont = files.getResource(Identifier.fromNamespaceAndPath("nova", "font/clean.json")).isPresent()
+                    && files.getResource(Identifier.fromNamespaceAndPath("nova", "font/quicksand.ttf")).isPresent();
+        }
+        return hasFont ? Component.literal(s).withStyle(CLEAN) : Component.literal(s);
     }
 
     // Buttons handle the clicks; this screen does the drawing.
