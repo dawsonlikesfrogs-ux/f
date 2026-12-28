@@ -3,6 +3,7 @@ package dev.nova;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -19,7 +20,11 @@ final class NovaMenu extends Screen {
             new FontDescription.Resource(Identifier.fromNamespaceAndPath("nova", "clean")));
 
     private static Component clean(String s) {
-        return Component.literal(s).withStyle(CLEAN);
+        // Use the normal font if the custom one was not packed into the jar.
+        var files = Minecraft.getInstance().getResourceManager();
+        boolean found = files.getResource(Identifier.fromNamespaceAndPath("nova", "font/clean.json")).isPresent()
+                && files.getResource(Identifier.fromNamespaceAndPath("nova", "font/quicksand.ttf")).isPresent();
+        return found ? Component.literal(s).withStyle(CLEAN) : Component.literal(s);
     }
 
     // Buttons handle the clicks; this screen does the drawing.

@@ -1,5 +1,7 @@
 package dev.nova;
 
+import java.util.Random;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Cherry trees, falling petals and the logo, all drawn with rectangles. */
@@ -8,35 +10,68 @@ final class Scenery {
     private static final int BARK = 0xFF3B2430;
 
     static void draw(GuiGraphicsExtractor g, int width, int height, float ease) {
-        tree(g, 30, height, 1, ease);
-        tree(g, width - 30, height, -1, ease);
+        // Draw in real screen pixels, not chunky GUI pixels.
+        float scale = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        int w = (int) (width * scale), h = (int) (height * scale);
+        g.pose().pushMatrix();
+        g.pose().scale(1f / scale, 1f / scale);
+        float u = h / 1440f;
+        Random left = new Random(7), right = new Random(21);
+        branch(g, left, w * 0.035f, h, -1.48f, h * 0.27f, 46 * u, 6, u, ease);
+        branch(g, right, w * 0.965f, h, -1.66f, h * 0.27f, 46 * u, 6, u, ease);
         long now = System.currentTimeMillis();
-        for (int i = 0; i < 36; i++) {
-            double speed = 14 + (i * 7 % 13) * 2;
-            int y = (int) ((now / 1000.0 * speed + i * 53) % (height + 10)) - 5;
-            int x = (int) ((i * 97 % Math.max(1, width)) + Math.sin(now / 700.0 + i) * 9);
+        for (int i = 0; i < 60; i++) {
+            double speed = (50 + i * 7 % 13 * 9) * u;
+            float y = (float) ((now / 1000.0 * speed + i * 211 * u) % (h + 20)) - 10;
+            float x = (float) (i * 397 % Math.max(1, w) + Math.sin(now / 700.0 + i) * 35 * u);
             int color = fade(PINKS[2 + i % 2], ease);
-            g.fill(x, y, x + 3, y + 2, color);
-            g.fill(x + 1, y + 2, x + 3, y + 3, color);
+            int r = Math.max(2, (int) ((4 + i % 3) * u));
+            g.fill((int) x, (int) y, (int) x + r * 2, (int) y + r, color);
+            g.fill((int) x + r / 2, (int) y + r, (int) x + r * 2, (int) y + r * 2, color);
+        }
+        g.pose().popMatrix();
+    }
+
+    private static void branch(GuiGraphicsExtractor g, Random rnd, float x, float y, float angle,
+                               float length, float thick, int depth, float u, float ease) {
+        float bend = (rnd.nextFloat() - 0.5f) * 0.5f;
+        int steps = Math.max(4, (int) (length / Math.max(2f, thick * 0.25f)));
+        for (int i = 0; i < steps; i++) {
+            float t = i / (float) steps;
+            float a = angle + bend * t;
+            x += (float) Math.cos(a) * length / steps;
+            y += (float) Math.sin(a) * length / steps;
+            int half = Math.max(1, (int) (thick * (1 - t * 0.35f) / 2));
+            g.fill((int) x - half, (int) y - half, (int) x + half, (int) y + half, fade(BARK, ease));
+            g.fill((int) x - half, (int) y - half, (int) x - half / 2, (int) y + half, fade(0xFF5A3947, ease));
+        }
+        if (depth <= 3) {
+            int count = depth == 1 ? 40 : 12;
+            for (int i = 0; i < count; i++) {
+                double a = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * 75 * u;
+                blossom(g, (int) (x + Math.cos(a) * d), (int) (y + Math.sin(a) * d * 0.7),
+                        Math.max(2, (int) ((3 + rnd.nextInt(3)) * u)), PINKS[rnd.nextInt(4)], ease);
+            }
+        }
+        if (depth == 1) return;
+        float end = angle + bend;
+        // Pull branches back toward upright so the crown stays balanced.
+        float pull = (-1.57f - end) * 0.25f;
+        for (int side = -1; side <= 1; side += 2) {
+            float next = end + pull + side * (0.35f + rnd.nextFloat() * 0.4f);
+            branch(g, rnd, x, y, next, length * (0.7f + rnd.nextFloat() * 0.12f),
+                    thick * 0.62f, depth - 1, u, ease);
         }
     }
 
-    // dir is 1 for a tree leaning right and -1 for one leaning left.
-    private static void tree(GuiGraphicsExtractor g, int x, int ground, int dir, float ease) {
-        int h = (int) (ground * 0.65), top = ground - h;
-        int bark = fade(BARK, ease);
-        for (int i = 0; i < h; i += 3) {
-            int cx = x + dir * i * i / (h * 5), half = Math.max(2, 7 - i * 5 / h);
-            g.fill(cx - half, ground - i - 3, cx + half, ground - i, bark);
-        }
-        for (int i = 0; i < 45; i += 3) {
-            g.fill(x + dir * i - 2, top + 30 - i / 3, x + dir * i + 3, top + 34 - i / 3, bark);
-        }
-        for (int i = 0; i < 26; i++) {
-            int cx = x + dir * ((i * 37 % 96) - 30);
-            int cy = top + (i * 23 % 56) - 16;
-            disc(g, cx, cy, 8 + i % 4 * 3, fade(PINKS[i % 4], ease));
-        }
+    private static void blossom(GuiGraphicsExtractor g, int x, int y, int r, int rgb, float ease) {
+        int color = fade(rgb, ease);
+        g.fill(x - r, y - r * 3, x + r, y - r, color);
+        g.fill(x - r * 3, y - r, x - r, y + r, color);
+        g.fill(x + r, y - r, x + r * 3, y + r, color);
+        g.fill(x - r * 2, y + r, x, y + r * 3, color);
+        g.fill(x, y + r, x + r * 2, y + r * 3, color);
+        g.fill(x - r, y - r, x + r, y + r, fade(0xFFFFF0B8, ease));
     }
 
     static void logo(GuiGraphicsExtractor g, int x, int y, float ease) {
