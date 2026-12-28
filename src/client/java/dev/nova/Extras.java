@@ -15,9 +15,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 final class Extras {
-    static boolean boost = false;
     static volatile String song = "";
-    private static int style = 1, oldDistance;
+    private static int oldDistance;
+    private static boolean boosted;
     private static boolean oldShadows, wasDown;
     private static final ArrayDeque<Long> clicks = new ArrayDeque<>();
 
@@ -30,13 +30,14 @@ final class Extras {
 
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR,
                 vanilla -> g -> {
-                    if (style == 0) vanilla.extractRenderState(g);
+                    if (!Opt.CROSSHAIR.on()) vanilla.extractRenderState(g);
                     else draw(g);
                 });
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            while (crosshair.consumeClick()) style = (style + 1) % 4;
-            while (fps.consumeClick()) toggleBoost(mc);
+            while (crosshair.consumeClick()) { Opt.CROSSHAIR.next(); Opt.save(); }
+            while (fps.consumeClick()) Opt.BOOST.next();
+            if (Opt.BOOST.on() != boosted) toggleBoost(mc);
         });
 
         Thread t = new Thread(Extras::watchSpotify, "nova-spotify");
@@ -48,12 +49,12 @@ final class Extras {
     private static void draw(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui.hud.isHidden()) return;
-        int x = g.guiWidth() / 2, y = g.guiHeight() / 2, c = 0xFF00FF66;
-        if (style == 2) {
+        int x = g.guiWidth() / 2, y = g.guiHeight() / 2, c = Opt.COLORS[Opt.CROSS_COLOR.value];
+        if (Opt.CROSSHAIR.value == 2) {
             g.fill(x - 1, y - 1, x + 1, y + 1, c);
             return;
         }
-        int gap = style == 3 ? 3 : 0;
+        int gap = Opt.CROSSHAIR.value == 3 ? 3 : 0;
         g.fill(x - 5, y, x - gap, y + 1, c);
         g.fill(x + 1 + gap, y, x + 6, y + 1, c);
         g.fill(x, y - 5, x + 1, y - gap, c);
@@ -71,8 +72,8 @@ final class Extras {
     }
 
     private static void toggleBoost(Minecraft mc) {
-        boost = !boost;
-        if (boost) {
+        boosted = !boosted;
+        if (boosted) {
             oldDistance = mc.options.renderDistance().get();
             oldShadows = mc.options.entityShadows().get();
             mc.options.renderDistance().set(Math.min(oldDistance, 8));
